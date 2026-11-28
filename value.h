@@ -36,7 +36,7 @@ typedef uint64_t Value;
 
 #define BOOL_VAL(b)     ((b) ? TRUE_VAL : FALSE_VAL)
 
-#define NUMBER_VAL(num) numtoValue(num)
+#define NUMBER_VAL(num) numToValue(num)
 #define OBJ_VAL(obj) \
     (Value)(SIGN_BIT | QNAN | (uint64_t)(uintptr_t)(obj))
 
@@ -96,7 +96,14 @@ bool valuesEqual(Value a, Value b);
 
 #endif
 
+typedef struct {
+  int capacity;
+  int count;
+  Value* values;
+} ValueArray;
 
+
+bool valuesEqual(Value a, Value b);
 void initValueArray(ValueArray* array);
 void writeValueArray(ValueArray* array, Value value);
 void freeValueArray(ValueArray* array);
