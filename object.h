@@ -25,6 +25,7 @@
 #define AS_CSTRING(value)      (((ObjString*)AS_OBJ(value))->chars)
 
 
+
 typedef enum {
   OBJ_CLASS,
   OBJ_CLOSURE,
@@ -62,6 +63,15 @@ struct ObjString {
   char* chars;
   uint32_t hash; 
 };
+
+static inline const char* stringChars(const Value* v) {
+  return IS_SHORT_STRING(*v) ? v->as.chars : AS_CSTRING(*v);
+}
+
+static inline int stringLength(const Value* v) {
+  return IS_SHORT_STRING(*v) ? v->slen : AS_STRING(*v)->length;
+}
+
 
 typedef struct ObjUpvalue {
   Obj obj;

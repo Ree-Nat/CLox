@@ -36,8 +36,21 @@ void printValue(Value value)
     case VAL_NIL: printf("nil"); break;
     case VAL_NUMBER: printf("%g", AS_NUMBER(value)); break;
     case VAL_OBJ: printObject(value); break;
+    case VAL_SHORT_STRING: printf("%.*s", value.slen, value.as.chars); break;
   }
 
+}
+
+Value stringValue(const char* chars, int length) {
+  if(length <= SHORT_STRING_MAX) {
+    Value v;
+    memset(&v, 0, sizeof(v));
+    v.type = VAL_SHORT_STRING;
+    v.slen = (uint8_t)length;
+    memcpy(v.as.chars, chars, length);
+    return v;
+  }
+  return OBJ_VAL (copyString(chars, length));
 }
 
 bool valuesEqual(Value a, Value b) {
@@ -47,6 +60,8 @@ bool valuesEqual(Value a, Value b) {
     case VAL_NIL:    return true;
     case VAL_NUMBER: return AS_NUMBER(a) == AS_NUMBER(b);
     case VAL_OBJ: return AS_OBJ(a) == AS_OBJ(b);
+    case VAL_SHORT_STRING: return a.slen == b.slen &&
+                                    memcmp(a.as.chars, b.as.chars, a.slen) == 0;
     default:         return false; // Unreachable.
   }
 }

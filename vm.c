@@ -16,6 +16,7 @@ static bool isFalsey(Value value);
 static void concatenate();
 static bool call(ObjClosure* closure, int argCount);
 static bool callValue(Value callee, int argCount);
+Value stringValue(const char* chars, int length);
 
 static Value clockNative(int argCount, Value* args) {
   return NUMBER_VAL((double)clock() / CLOCKS_PER_SEC);
@@ -441,18 +442,30 @@ static bool isFalsey(Value value) {
 }
 
 static void concatenate() {
-  ObjString* b = AS_STRING(peek(0));
-  ObjString* a = AS_STRING(peek(1));
+  Value* b = &vm.stackTop[-1];
+  Value* a = &vm.stackTop[-2];
 
-  int length = a->length + b->length;
+  int la = stringLength(a), lb = stringLength(b); //lenght of a, b
+  int len = la + lb;
+
+  //if len is short than pointer, put it  in buffer in memory
+  Value result;
+  if(len <= SHORT_STRING_MAX) {
+    char buf[SHORT_STRING_MAX];
+    memcpy(buf, stringChars(a), la);
+    memcpy(buf + la, stringChars(b), lb);
+    result = stringValue(buf, len);
+  }
+  else{
+  int length = la + lb;
   char* chars = ALLOCATE(char, length + 1);
-  memcpy(chars, a->chars, a->length);
-  memcpy(chars + a->length, b->chars, b->length);
+  memcpy(chars, stringChars(a), la);
+  memcpy(chars + la, stringChars(b), lb);
   chars[length] = '\0';
-
-  ObjString* result = takeString(chars, length);
+  result = OBJ_VAL(takeString(chars, length));
+  }
   pop();
   pop();
-  push(OBJ_VAL(result));
+  push(result);
 }
 
